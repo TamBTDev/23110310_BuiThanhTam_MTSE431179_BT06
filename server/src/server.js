@@ -1,0 +1,48 @@
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
+
+const apiRoutes = require("./routes/api");
+const { connection, sequelize } = require("./config/database");
+
+const app = express();
+
+// ====================== CONFIG ======================
+const port = process.env.PORT || 8080;
+
+// ====================== MIDDLEWARE ======================
+app.use(cors());
+
+app.use(express.json());
+
+app.use(
+  express.urlencoded({
+    extended: true,
+  })
+);
+
+
+// ====================== ROUTES ======================
+app.use("/v1/api", apiRoutes);
+
+// ====================== START SERVER ======================
+const startServer = async () => {
+  try {
+    // Connect database
+    await connection();
+
+    // Sync model -> create table
+    await sequelize.sync();
+
+    console.log("Kết nối database thành công");
+
+    // Run server
+    app.listen(port, () => {
+      console.log(`Backend chạy tại cổng ${port}`);
+    });
+  } catch (error) {
+    console.log("Lỗi kết nối DB:", error);
+  }
+};
+
+startServer();
