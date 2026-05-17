@@ -7,6 +7,9 @@ import ResetPassword from "./pages/reset-password";
 import Home from "./pages/home";
 import Profile from "./pages/profile";
 import Users from "./pages/users";
+import Store from "./pages/store";
+import Detail from "./pages/detail";
+import Search from "./pages/search";
 
 import "./App.css";
 
@@ -53,6 +56,22 @@ function App() {
         <Route
           path="/users"
           element={<Users />}
+        />
+
+        {/* E-commerce */}
+        <Route
+          path="/store"
+          element={<Store />}
+        />
+
+        <Route
+          path="/product/:slug"
+          element={<Detail />}
+        />
+
+        <Route
+          path="/search"
+          element={<Search />}
         />
       </Routes>
     </BrowserRouter>

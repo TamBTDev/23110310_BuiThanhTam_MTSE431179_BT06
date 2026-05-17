@@ -5,6 +5,12 @@ require("dotenv").config();
 const apiRoutes = require("./routes/api");
 const { connection, sequelize } = require("./config/database");
 
+// Import models
+const User = require("./models/user");
+const Category = require("./models/category");
+const Product = require("./models/product");
+const ProductImage = require("./models/productImage");
+
 const app = express();
 
 // ====================== CONFIG ======================

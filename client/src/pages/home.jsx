@@ -58,11 +58,17 @@ function Home() {
               <li>Đăng nhập / Đăng ký tài khoản</li>
               <li>Quên mật khẩu / Đặt lại mật khẩu</li>
               <li>Xem thông tin tài khoản</li>
+              <li>Cửa hàng bán hàng trực tuyến</li>
               <li>Đăng xuất an toàn</li>
             </ul>
           </div>
 
           <div className="actions">
+            {/* Button vào Store */}
+            <button onClick={() => navigate('/store')} className="action-btn" style={{ backgroundColor: '#ef4444' }}>
+              🛍️ Vào Cửa Hàng
+            </button>
+
             {/* User thường */}
             {user.role === 'USER' && (
               <button onClick={() => navigate('/profile')} className="action-btn">

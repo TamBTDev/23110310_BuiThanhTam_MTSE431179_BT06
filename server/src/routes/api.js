@@ -1,6 +1,16 @@
 const express = require('express');
 const { createUser, handleLogin, handleForgotPassword, handleResetPassword, getUser } =
 require('../controllers/userController');
+const { 
+  getAllProducts,
+  getProductsByCategory,
+  searchProducts,
+  getProductDetail,
+  getPromotedProducts,
+  getNewProducts,
+  getBestsellerProducts,
+  getAllCategories
+} = require('../controllers/productController');
 const auth = require('../middleware/auth');
 const routerAPI = express.Router();
 
@@ -12,5 +22,17 @@ routerAPI.post("/reset-password", handleResetPassword);
 
 // Protected routes (cần token)
 routerAPI.get("/user", auth, getUser);
+
+// Product routes (public)
+routerAPI.get("/products", getAllProducts);
+routerAPI.get("/products/search", searchProducts);
+routerAPI.get("/products/promoted", getPromotedProducts);
+routerAPI.get("/products/new", getNewProducts);
+routerAPI.get("/products/bestsellers", getBestsellerProducts);
+routerAPI.get("/products/category/:categoryId", getProductsByCategory);
+routerAPI.get("/products/:slug", getProductDetail);
+
+// Category routes (public)
+routerAPI.get("/categories", getAllCategories);
 
 module.exports = routerAPI;
