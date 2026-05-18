@@ -38,7 +38,7 @@ const startServer = async () => {
     await connection();
 
     // Sync model -> create table
-    await sequelize.sync();
+    await sequelize.sync({ alter: true });
 
     console.log("Kết nối database thành công");
 

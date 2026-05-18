@@ -5,106 +5,97 @@ function ProductCard({ product }) {
   const discount = product.discount || 0
   const originalPrice = product.originalPrice || product.price
   const displayPrice = product.price
+  const imageSource = product?.images?.[0]?.image || product.image || 'https://placehold.co/600x600/f8fafc/94a3b8?text=No+Image'
 
   const handleViewDetail = () => {
     navigate(`/product/${product.slug}`)
   }
 
   return (
-    <div 
-      className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col h-full"
+    <article 
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-2xl"
       onClick={handleViewDetail}
     >
-      {/* Image Container */}
-      <div className="relative overflow-hidden bg-gray-50 aspect-square flex items-center justify-center p-4">
-        {/* Placeholder gradient background if image broken */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-gray-100 to-gray-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+      <div className="relative aspect-square overflow-hidden bg-linear-to-br from-slate-50 via-white to-orange-50/60 p-4">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(251,146,60,0.16),transparent_46%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
         <img
-          src={product.image || 'https://placehold.co/300x300/f3f4f6/a1a1aa?text=Image'}
+          src={imageSource}
           alt={product.name}
-          className="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500 z-10"
+          className="relative z-10 h-full w-full object-contain transition duration-500 group-hover:scale-105"
           onError={(e) => {
-            e.target.onerror = null; 
-            e.target.src = 'https://placehold.co/300x300/f3f4f6/a1a1aa?text=No+Image'
+            e.target.onerror = null
+            e.target.src = 'https://placehold.co/600x600/f8fafc/94a3b8?text=No+Image'
           }}
         />
-        
-        {/* Badges */}
-        <div className="absolute top-2 left-2 flex flex-col gap-2 z-20">
+
+        <div className="absolute left-3 top-3 z-20 flex flex-col gap-2">
           {discount > 0 && (
-            <span className="bg-red-500 text-white px-2 py-1 rounded-md text-xs font-bold shadow-sm">
+            <span className="rounded-full bg-rose-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
               -{discount}%
             </span>
           )}
           {product.isNew && (
-            <span className="bg-blue-500 text-white px-2 py-1 rounded-md text-xs font-bold shadow-sm">
+            <span className="rounded-full bg-sky-500 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
               Mới
             </span>
           )}
         </div>
 
-        {/* Stock Info */}
-        <div className="absolute top-2 right-2 z-20">
-          <span className={`px-2 py-1 rounded-md text-xs font-bold text-white shadow-sm ${
-            product.stock > 0 ? 'bg-emerald-500' : 'bg-gray-400'
+        <div className="absolute right-3 top-3 z-20">
+          <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm ${
+            product.stock > 0 ? 'bg-emerald-500' : 'bg-slate-400'
           }`}>
             {product.stock > 0 ? `Còn ${product.stock}` : 'Hết hàng'}
           </span>
         </div>
       </div>
 
-      {/* Product Info */}
-      <div className="p-4 flex flex-col flex-1">
-        {/* Category */}
+      <div className="flex flex-1 flex-col p-4">
         {product.category && (
-          <p className="text-xs text-gray-500 mb-1.5 uppercase font-medium tracking-wider">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
             {product.category.name}
           </p>
         )}
 
-        {/* Name */}
-        <h3 className="text-base font-medium text-gray-800 mb-2 line-clamp-2 group-hover:text-red-600 transition-colors flex-1">
+        <h3 className="mb-2 line-clamp-2 flex-1 text-[15px] font-semibold leading-6 text-slate-900 transition-colors group-hover:text-orange-600">
           {product.name}
         </h3>
 
-        {/* Rating */}
-        <div className="flex items-center gap-1.5 mb-3">
+        <div className="mb-4 flex items-center gap-2">
           <div className="flex text-sm">
             {[...Array(5)].map((_, i) => (
-              <span key={i} className={`${i < Math.round(product.rating || 0) ? 'text-yellow-400' : 'text-gray-200'}`}>
+              <span key={i} className={`${i < Math.round(product.rating || 0) ? 'text-amber-400' : 'text-slate-200'}`}>
                 ★
               </span>
             ))}
           </div>
-          <span className="text-xs text-gray-500">({Math.floor(product.sold || 0)} đã bán)</span>
+          <span className="text-xs text-slate-500">{Math.floor(product.sold || 0)} đã bán</span>
         </div>
 
-        {/* Price & Action */}
         <div className="mt-auto">
-          <div className="flex flex-col mb-3">
-            <span className="text-lg font-bold text-red-600 leading-tight">
+          <div className="mb-4 flex flex-col">
+            <span className="text-xl font-extrabold leading-tight text-rose-600">
               {Number(displayPrice).toLocaleString('vi-VN')}₫
             </span>
             {discount > 0 && (
-              <span className="text-sm text-gray-400 line-through">
+              <span className="text-sm text-slate-400 line-through">
                 {Number(originalPrice).toLocaleString('vi-VN')}₫
               </span>
             )}
           </div>
 
-          {/* Add to Cart Button */}
           <button
             onClick={(e) => {
-              e.stopPropagation();
-              handleViewDetail();
+              e.stopPropagation()
+              handleViewDetail()
             }}
-            className="w-full bg-red-50 hover:bg-red-500 text-red-600 hover:text-white font-medium py-2 rounded-lg transition-all duration-200 border border-red-100 hover:border-red-500 shadow-sm"
+            className="w-full rounded-2xl border border-orange-100 bg-orange-50 px-4 py-3 text-sm font-semibold text-orange-700 transition-all duration-200 hover:border-orange-500 hover:bg-orange-500 hover:text-white"
           >
             Xem Chi Tiết
           </button>
         </div>
       </div>
-    </div>
+    </article>
   )
 }
 

@@ -9,6 +9,8 @@ const {
   getPromotedProducts,
   getNewProducts,
   getBestsellerProducts,
+  getMostViewedProducts,
+  incrementViewCount,
   getAllCategories
 } = require('../controllers/productController');
 const auth = require('../middleware/auth');
@@ -29,6 +31,8 @@ routerAPI.get("/products/search", searchProducts);
 routerAPI.get("/products/promoted", getPromotedProducts);
 routerAPI.get("/products/new", getNewProducts);
 routerAPI.get("/products/bestsellers", getBestsellerProducts);
+routerAPI.get("/products/mostviewed", getMostViewedProducts);
+routerAPI.post("/products/:slug/increment-view", incrementViewCount);
 routerAPI.get("/products/category/:categoryId", getProductsByCategory);
 routerAPI.get("/products/:slug", getProductDetail);
 

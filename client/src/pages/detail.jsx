@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Navigation, Pagination } from 'swiper/modules'
@@ -16,9 +16,10 @@ function Detail() {
   const [similarProducts, setSimilarProducts] = useState([])
   const [quantity, setQuantity] = useState(1)
   const [loading, setLoading] = useState(true)
+  const [mainSwiper, setMainSwiper] = useState(null)
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
 
   useEffect(() => {
-    // Check authentication
     const token = localStorage.getItem('access_token')
     if (!token) {
       navigate('/login')
@@ -28,16 +29,36 @@ function Detail() {
     fetchProductDetail()
   }, [slug, navigate])
 
+  useEffect(() => {
+    setQuantity(1)
+    setActiveImageIndex(0)
+  }, [product?.id])
+
+  useEffect(() => {
+    if (!product?.slug) {
+      return
+    }
+
+    const viewKey = `view-counted:${product.slug}`
+    if (sessionStorage.getItem(viewKey)) {
+      return
+    }
+
+    sessionStorage.setItem(viewKey, '1')
+    axios.post(`/v1/api/products/${product.slug}/increment-view`).catch((error) => {
+      console.error('Error incrementing product view count:', error)
+    })
+  }, [product?.slug])
+
   const fetchProductDetail = async () => {
     try {
       setLoading(true)
       const response = await axios.get(`/v1/api/products/${slug}`)
-      
+
       if (response?.EC === 0) {
         setProduct(response?.data)
         setSimilarProducts(response?.similarProducts || [])
       } else {
-        console.error('Product not found')
         navigate('/store')
       }
     } catch (error) {
@@ -49,304 +70,256 @@ function Detail() {
   }
 
   const handleQuantityChange = (newQuantity) => {
-    if (newQuantity >= 1 && newQuantity <= product.stock) {
-      setQuantity(newQuantity)
-    }
+    if (!product) return
+    const nextQuantity = Math.min(Math.max(newQuantity, 1), product.stock || 1)
+    setQuantity(nextQuantity)
   }
 
   const handleAddToCart = () => {
     alert(`Thêm ${quantity} sản phẩm vào giỏ hàng`)
-    // TODO: Implement add to cart functionality
   }
 
   const handleBuyNow = () => {
     alert(`Mua ngay ${quantity} sản phẩm`)
-    // TODO: Implement buy now functionality
   }
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="text-gray-500 text-lg">Đang tải sản phẩm...</div>
-      </div>
-    )
+    return <div className="flex min-h-screen items-center justify-center text-slate-500">Đang tải sản phẩm...</div>
   }
 
   if (!product) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="text-gray-500 text-lg">Sản phẩm không tồn tại</div>
-      </div>
-    )
+    return <div className="flex min-h-screen items-center justify-center text-slate-500">Sản phẩm không tồn tại</div>
   }
 
   const discount = product.discount || 0
   const originalPrice = product.originalPrice || product.price
   const displayPrice = product.price
-  const images = product.images || []
+  const images = (product.images && product.images.length > 0)
+    ? product.images.map((item) => item.image).filter(Boolean)
+    : [product.image || 'https://placehold.co/900x900/f8fafc/94a3b8?text=No+Image']
   const hasMultipleImages = images.length > 1
+  const stock = Number(product.stock || 0)
+  const sold = Number(product.sold || 0)
+  const rating = Number(product.rating || 0)
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      {/* Header */}
-      <header className="bg-white shadow-md">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <button
-            onClick={() => navigate('/store')}
-            className="text-gray-600 hover:text-gray-800 mb-4"
-          >
+    <div className="app-shell">
+      <header className="sticky top-0 z-50 border-b border-white/60 bg-white/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
+          <button onClick={() => navigate('/store')} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700">
             ← Quay lại cửa hàng
+          </button>
+          <button onClick={() => navigate('/')} className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600">
+            Shophub
           </button>
         </div>
       </header>
 
-      {/* Breadcrumb */}
-      <div className="max-w-7xl mx-auto px-4 py-4 text-sm text-gray-600">
-        <a href="/" className="hover:text-red-500">Trang chủ</a> / 
-        <a href="/store" className="hover:text-red-500"> Cửa hàng</a> / 
-        {product.category && (
-          <a href={`/store?category=${product.category.id}`} className="hover:text-red-500">
-            {' '}{product.category.name}
-          </a>
-        )} / 
-        <span className="text-gray-800"> {product.name}</span>
-      </div>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:py-10">
+        <nav className="mb-6 text-sm text-slate-500">
+          <button onClick={() => navigate('/')} className="hover:text-orange-600">Trang chủ</button>
+          <span className="px-2">/</span>
+          <button onClick={() => navigate('/store')} className="hover:text-orange-600">Cửa hàng</button>
+          {product.category && (
+            <>
+              <span className="px-2">/</span>
+              <button onClick={() => navigate(`/store?category=${product.category.id}`)} className="hover:text-orange-600">
+                {product.category.name}
+              </button>
+            </>
+          )}
+          <span className="px-2">/</span>
+          <span className="text-slate-900">{product.name}</span>
+        </nav>
 
-      {/* Main Content */}
-      <section className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white rounded-lg shadow-md p-8">
-          
-          {/* Image Gallery */}
-          <div className="flex flex-col">
+        <section className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="rounded-4xl border border-slate-200 bg-white/90 p-4 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-5">
             {hasMultipleImages ? (
               <Swiper
                 modules={[Navigation, Pagination]}
                 navigation
                 pagination={{ clickable: true }}
-                className="w-full h-96 rounded-lg overflow-hidden bg-gray-100 mb-4"
+                onSwiper={setMainSwiper}
+                onSlideChange={(swiper) => setActiveImageIndex(swiper.realIndex)}
+                className="detail-swiper overflow-hidden rounded-[28px]"
               >
-                {images.map((img, index) => (
+                {images.map((image, index) => (
                   <SwiperSlide key={index}>
-                    <div className="w-full h-full flex items-center justify-center">
+                    <div className="flex aspect-square items-center justify-center bg-linear-to-br from-slate-50 via-white to-orange-50/60 p-6">
                       <img
-                        src={img.image || 'https://via.placeholder.com/500x500'}
+                        src={image}
                         alt={`${product.name} - ${index + 1}`}
-                        className="w-full h-full object-cover"
+                        className="h-full w-full object-contain"
                       />
                     </div>
                   </SwiperSlide>
                 ))}
               </Swiper>
             ) : (
-              <div className="w-full h-96 rounded-lg overflow-hidden bg-gray-100 mb-4 flex items-center justify-center">
+              <div className="flex aspect-square items-center justify-center overflow-hidden rounded-[28px] bg-linear-to-br from-slate-50 via-white to-orange-50/60 p-6">
                 <img
-                  src={product.image || 'https://via.placeholder.com/500x500'}
+                  src={images[0]}
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               </div>
             )}
 
-            {/* Thumbnail Gallery */}
             {hasMultipleImages && (
-              <div className="flex gap-2">
-                {images.slice(0, 5).map((img, index) => (
-                  <div
+              <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
+                {images.map((image, index) => (
+                  <button
                     key={index}
-                    className="w-20 h-20 rounded-lg overflow-hidden cursor-pointer border-2 border-gray-200 hover:border-red-500"
+                    onClick={() => mainSwiper?.slideTo(index)}
+                    className={`h-20 w-20 shrink-0 overflow-hidden rounded-2xl border-2 transition ${activeImageIndex === index ? 'border-orange-500 ring-4 ring-orange-100' : 'border-slate-200 hover:border-orange-300'}`}
                   >
-                    <img
-                      src={img.image}
-                      alt={`Thumbnail ${index + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
+                    <img src={image} alt={`${product.name} thumbnail ${index + 1}`} className="h-full w-full object-cover" />
+                  </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Product Info */}
-          <div>
-            {/* Category */}
+          <div className="rounded-4xl border border-slate-200 bg-white/90 p-6 shadow-[0_18px_50px_rgba(15,23,42,0.08)] sm:p-8">
             {product.category && (
-              <p className="text-gray-600 text-sm mb-2 font-semibold">
-                📁 {product.category.name}
-              </p>
+              <button
+                onClick={() => navigate(`/store?category=${product.category.id}`)}
+                className="section-label"
+              >
+                {product.category.name}
+              </button>
             )}
 
-            {/* Title */}
-            <h1 className="text-3xl font-bold text-gray-800 mb-4">{product.name}</h1>
+            <h1 className="page-title mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">{product.name}</h1>
 
-            {/* Rating */}
-            <div className="flex items-center gap-2 mb-4">
-              <div className="flex">
-                {[...Array(5)].map((_, i) => (
-                  <span key={i} className={`text-2xl ${i < Math.floor(product.rating) ? 'text-yellow-400' : 'text-gray-300'}`}>
-                    ★
-                  </span>
-                ))}
-              </div>
-              <span className="text-gray-600">({Math.floor(product.sold)} bán)</span>
+            <div className="mt-5 rounded-3xl border border-orange-200 bg-orange-50/80 p-5">
+              <h2 className="text-sm font-bold uppercase tracking-[0.22em] text-orange-700">Mô tả ngắn</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-700">
+                {product.description || 'Không có mô tả chi tiết'}
+              </p>
             </div>
 
-            {/* Price Section */}
-            <div className="border-b pb-4 mb-4">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-4xl font-bold text-red-600">
-                  {displayPrice.toLocaleString('vi-VN')}₫
-                </span>
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+              <div className="flex items-center gap-1 text-amber-400">
+                {[...Array(5)].map((_, index) => (
+                  <span key={index} className={index < Math.round(rating) ? 'text-amber-400' : 'text-slate-200'}>★</span>
+                ))}
+              </div>
+              <span>{rating.toFixed(1)} sao</span>
+              <span>{sold} đã bán</span>
+            </div>
+
+            <div className="mt-6 rounded-3xl bg-slate-50 p-5">
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="text-4xl font-black text-rose-600">{Number(displayPrice).toLocaleString('vi-VN')}₫</span>
                 {discount > 0 && (
                   <>
-                    <span className="text-xl text-gray-500 line-through">
-                      {originalPrice.toLocaleString('vi-VN')}₫
-                    </span>
-                    <span className="bg-red-500 text-white px-3 py-1 rounded-full font-bold">
-                      -{discount}%
-                    </span>
+                    <span className="text-xl text-slate-400 line-through">{Number(originalPrice).toLocaleString('vi-VN')}₫</span>
+                    <span className="rounded-full bg-rose-500 px-3 py-1 text-sm font-bold text-white">-{discount}%</span>
                   </>
                 )}
               </div>
             </div>
 
-            {/* Stock Info */}
-            <div className="mb-4 p-4 bg-gray-50 rounded-lg">
-              <p className={`text-lg font-semibold ${product.stock > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                {product.stock > 0 ? (
-                  <>📦 Còn {product.stock} sản phẩm</>
-                ) : (
-                  <>❌ Hết hàng</>
-                )}
-              </p>
-              <p className="text-gray-600 text-sm mt-1">
-                Đã bán: {product.sold} sản phẩm
-              </p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-4">
+              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Tồn kho</p>
+                <p className={`mt-2 text-lg font-bold ${stock > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  {stock > 0 ? `${stock} sản phẩm` : 'Hết hàng'}
+                </p>
+              </div>
+              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Đã bán</p>
+                <p className="mt-2 text-lg font-bold text-slate-900">{sold} sản phẩm</p>
+              </div>
+              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Lượt xem</p>
+                <p className="mt-2 text-lg font-bold text-slate-900">{Number(product.viewCount || 0)} lượt</p>
+              </div>
+              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Đánh giá</p>
+                <p className="mt-2 text-lg font-bold text-slate-900">{rating.toFixed(1)} / 5</p>
+              </div>
             </div>
 
-            {/* Description */}
-            <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-              <h3 className="font-semibold text-gray-800 mb-2">Mô Tả Sản Phẩm</h3>
-              <p className="text-gray-700 text-sm leading-relaxed">
+            <div className="mt-6 rounded-3xl border border-slate-200 bg-slate-50 p-5">
+              <h2 className="text-sm font-bold uppercase tracking-[0.22em] text-slate-500">Chi tiết mô tả</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
                 {product.description || 'Không có mô tả chi tiết'}
               </p>
             </div>
 
-            {/* Quantity Selector */}
-            <div className="mb-6 flex items-center gap-4">
-              <span className="font-semibold text-gray-800">Số Lượng:</span>
-              <div className="flex items-center border border-gray-300 rounded-lg">
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <span className="text-sm font-semibold text-slate-700">Số lượng</span>
+              <div className="flex items-center overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 <button
                   onClick={() => handleQuantityChange(quantity - 1)}
-                  className="px-4 py-2 text-lg text-gray-600 hover:bg-gray-100"
+                  className="px-4 py-3 text-lg font-semibold text-slate-600 transition hover:bg-slate-100"
                 >
                   −
                 </button>
                 <input
                   type="number"
                   value={quantity}
-                  onChange={(e) => handleQuantityChange(parseInt(e.target.value) || 1)}
-                  className="w-16 text-center border-l border-r border-gray-300 py-2"
+                  onChange={(e) => handleQuantityChange(Number(e.target.value) || 1)}
                   min="1"
-                  max={product.stock}
+                  max={stock || 1}
+                  className="w-20 border-x border-slate-200 py-3 text-center text-sm outline-none"
                 />
                 <button
                   onClick={() => handleQuantityChange(quantity + 1)}
-                  className="px-4 py-2 text-lg text-gray-600 hover:bg-gray-100"
+                  className="px-4 py-3 text-lg font-semibold text-slate-600 transition hover:bg-slate-100"
                 >
                   +
                 </button>
               </div>
-              <span className="text-sm text-gray-600">
-                (Tối đa: {product.stock})
-              </span>
+              <span className="text-sm text-slate-500">Tối đa {stock || 0} sản phẩm</span>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex gap-4 mb-6">
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <button
                 onClick={handleAddToCart}
-                disabled={product.stock === 0}
-                className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                disabled={stock === 0}
+                className="rounded-2xl border border-slate-200 bg-slate-100 px-5 py-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                🛒 Thêm Vào Giỏ Hàng
+                Thêm vào giỏ hàng
               </button>
               <button
                 onClick={handleBuyNow}
-                disabled={product.stock === 0}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                disabled={stock === 0}
+                className="rounded-2xl bg-orange-600 px-5 py-4 text-sm font-semibold text-white transition hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                💳 Mua Ngay
+                Mua ngay
               </button>
             </div>
 
-            {/* Badges */}
-            <div className="flex gap-2">
+            <div className="mt-6 flex flex-wrap gap-2">
               {product.isPromoted && (
-                <span className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">
-                  🔥 Khuyến Mãi
-                </span>
+                <span className="rounded-full bg-rose-50 px-3 py-1 text-sm font-semibold text-rose-700">Khuyến mãi</span>
               )}
               {product.isNew && (
-                <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">
-                  ⭐ Mới
-                </span>
+                <span className="rounded-full bg-sky-50 px-3 py-1 text-sm font-semibold text-sky-700">Mới</span>
               )}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Similar Products */}
-      {similarProducts.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 py-12">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">
-            Sản Phẩm Tương Tự
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {similarProducts.slice(0, 4).map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
         </section>
-      )}
 
-      {/* Footer */}
-      <footer className="bg-gray-800 text-white py-12 mt-12">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-              <h3 className="font-bold mb-4">ShopHub</h3>
-              <p className="text-gray-400 text-sm">
-                Nơi cung cấp sản phẩm chất lượng cao với giá cạnh tranh
-              </p>
+        {similarProducts.length > 0 && (
+          <section className="mt-10">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <div>
+                <span className="section-label">Gợi ý</span>
+                <h2 className="section-title mt-3 text-2xl font-bold text-slate-900">Sản phẩm tương tự</h2>
+              </div>
             </div>
-            <div>
-              <h4 className="font-semibold mb-4">Về Chúng Tôi</h4>
-              <ul className="text-gray-400 text-sm space-y-2">
-                <li><a href="#" className="hover:text-white">Thông Tin</a></li>
-                <li><a href="#" className="hover:text-white">Liên Hệ</a></li>
-              </ul>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {similarProducts.slice(0, 4).map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
             </div>
-            <div>
-              <h4 className="font-semibold mb-4">Hỗ Trợ</h4>
-              <ul className="text-gray-400 text-sm space-y-2">
-                <li><a href="#" className="hover:text-white">FAQ</a></li>
-                <li><a href="#" className="hover:text-white">Chính Sách</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Theo Dõi</h4>
-              <ul className="text-gray-400 text-sm space-y-2">
-                <li><a href="#" className="hover:text-white">Facebook</a></li>
-                <li><a href="#" className="hover:text-white">Instagram</a></li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400 text-sm">
-            <p>&copy; 2024 ShopHub. All rights reserved.</p>
-          </div>
-        </div>
-      </footer>
+          </section>
+        )}
+      </main>
     </div>
   )
 }

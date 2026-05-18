@@ -10,6 +10,7 @@ const Product = sequelize.define('Product', {
     discount: { type: DataTypes.INTEGER, defaultValue: 0 },
     stock: { type: DataTypes.INTEGER, defaultValue: 0 },
     sold: { type: DataTypes.INTEGER, defaultValue: 0 },
+    viewCount: { type: DataTypes.INTEGER, defaultValue: 0 },
     rating: { type: DataTypes.FLOAT, defaultValue: 0 },
     image: { type: DataTypes.STRING },
     slug: { type: DataTypes.STRING, unique: true },
