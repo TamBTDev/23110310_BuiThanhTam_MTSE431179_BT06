@@ -10,6 +10,10 @@ const User = require("./models/user");
 const Category = require("./models/category");
 const Product = require("./models/product");
 const ProductImage = require("./models/productImage");
+const Cart = require("./models/cart");
+const CartItem = require("./models/cartItem");
+const Order = require("./models/order");
+const OrderItem = require("./models/orderItem");
 
 const app = express();
 

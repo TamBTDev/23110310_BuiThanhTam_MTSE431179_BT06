@@ -63,6 +63,18 @@ function Home() {
             {user ? (
               <>
                 <button
+                  onClick={() => navigate('/cart')}
+                  className="hidden rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 sm:inline-flex"
+                >
+                  Giỏ hàng
+                </button>
+                <button
+                  onClick={() => navigate('/orders')}
+                  className="hidden rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 sm:inline-flex"
+                >
+                  Đơn hàng
+                </button>
+                <button
                   onClick={() => navigate('/profile')}
                   className="hidden rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 sm:inline-flex"
                 >

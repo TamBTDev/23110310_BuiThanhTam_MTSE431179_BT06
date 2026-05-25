@@ -13,6 +13,19 @@ const {
   incrementViewCount,
   getAllCategories
 } = require('../controllers/productController');
+const {
+  getCart,
+  addToCart,
+  updateCartItem,
+  removeCartItem,
+  clearCart
+} = require('../controllers/cartController');
+const {
+  getOrders,
+  getOrderDetail,
+  createOrder,
+  cancelOrder
+} = require('../controllers/orderController');
 const auth = require('../middleware/auth');
 const routerAPI = express.Router();
 
@@ -24,6 +37,19 @@ routerAPI.post("/reset-password", handleResetPassword);
 
 // Protected routes (cần token)
 routerAPI.get("/user", auth, getUser);
+
+// Cart routes
+routerAPI.get("/cart", auth, getCart);
+routerAPI.post("/cart/items", auth, addToCart);
+routerAPI.patch("/cart/items/:itemId", auth, updateCartItem);
+routerAPI.delete("/cart/items/:itemId", auth, removeCartItem);
+routerAPI.delete("/cart/clear", auth, clearCart);
+
+// Order routes
+routerAPI.get("/orders", auth, getOrders);
+routerAPI.get("/orders/:id", auth, getOrderDetail);
+routerAPI.post("/orders", auth, createOrder);
+routerAPI.patch("/orders/:id/cancel", auth, cancelOrder);
 
 // Product routes (public)
 routerAPI.get("/products", getAllProducts);

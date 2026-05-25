@@ -7,6 +7,7 @@ import 'swiper/css/navigation'
 import 'swiper/css/pagination'
 import ProductCard from '../components/ProductCard'
 import axios from '../util/axios.customize'
+import { addToCartApi } from '../util/api'
 import '../styles/detail.css'
 
 function Detail() {
@@ -75,12 +76,32 @@ function Detail() {
     setQuantity(nextQuantity)
   }
 
-  const handleAddToCart = () => {
-    alert(`Thêm ${quantity} sản phẩm vào giỏ hàng`)
+  const handleAddToCart = async () => {
+    try {
+      const res = await addToCartApi(product.id, quantity)
+      if (res?.EC === 0) {
+        alert('Đã thêm vào giỏ hàng')
+      } else {
+        alert(res?.EM || 'Thêm vào giỏ hàng thất bại')
+      }
+    } catch (error) {
+      console.error('Error adding to cart:', error)
+      alert('Lỗi kết nối server')
+    }
   }
 
-  const handleBuyNow = () => {
-    alert(`Mua ngay ${quantity} sản phẩm`)
+  const handleBuyNow = async () => {
+    try {
+      const res = await addToCartApi(product.id, quantity)
+      if (res?.EC === 0) {
+        navigate('/checkout')
+      } else {
+        alert(res?.EM || 'Không thể thanh toán')
+      }
+    } catch (error) {
+      console.error('Error adding to cart:', error)
+      alert('Lỗi kết nối server')
+    }
   }
 
   if (loading) {
@@ -112,6 +133,20 @@ function Detail() {
           <button onClick={() => navigate('/')} className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-600">
             Shophub
           </button>
+          <div className="hidden items-center gap-2 sm:flex">
+            <button
+              onClick={() => navigate('/cart')}
+              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+            >
+              Giỏ hàng
+            </button>
+            <button
+              onClick={() => navigate('/orders')}
+              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+            >
+              Đơn hàng
+            </button>
+          </div>
         </div>
       </header>
 
@@ -150,6 +185,10 @@ function Detail() {
                         src={image}
                         alt={`${product.name} - ${index + 1}`}
                         className="h-full w-full object-contain"
+                        onError={(e) => {
+                          e.target.onerror = null
+                          e.target.src = 'https://placehold.co/900x900/f8fafc/94a3b8?text=No+Image'
+                        }}
                       />
                     </div>
                   </SwiperSlide>
@@ -161,6 +200,10 @@ function Detail() {
                   src={images[0]}
                   alt={product.name}
                   className="h-full w-full object-contain"
+                  onError={(e) => {
+                    e.target.onerror = null
+                    e.target.src = 'https://placehold.co/900x900/f8fafc/94a3b8?text=No+Image'
+                  }}
                 />
               </div>
             )}

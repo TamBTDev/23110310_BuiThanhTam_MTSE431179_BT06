@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import axios from '../util/axios.customize'
@@ -19,6 +19,7 @@ function Store() {
   const [sortBy, setSortBy] = useState('newest')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
+  const sentinelRef = useRef(null)
 
   useEffect(() => {
     const token = localStorage.getItem('access_token')
@@ -46,6 +47,26 @@ function Store() {
   useEffect(() => {
     fetchProducts()
   }, [selectedCategory, priceRange, sortBy, page])
+
+  // Infinite scroll: observe sentinel and load next page
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !loading && page < totalPages) {
+            setPage((p) => p + 1)
+          }
+        })
+      },
+      { root: null, rootMargin: '400px', threshold: 0 }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [loading, page, totalPages])
 
   const fetchCategories = async () => {
     try {
@@ -77,7 +98,8 @@ function Store() {
       const response = await axios.get('/v1/api/products', { params })
 
       if (response?.EC === 0) {
-        setProducts(response?.data || [])
+        const incoming = response?.data || []
+        setProducts((prev) => (page === 1 ? incoming : [...prev, ...incoming]))
         setTotalPages(response?.totalPages || 1)
       }
     } catch (error) {
@@ -152,6 +174,18 @@ function Store() {
 
           <div className="hidden items-center gap-3 lg:flex">
             <span className="text-sm text-slate-600">Xin chào, <strong>{user.name}</strong></span>
+            <button
+              onClick={() => navigate('/cart')}
+              className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+            >
+              Giỏ hàng
+            </button>
+            <button
+              onClick={() => navigate('/orders')}
+              className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+            >
+              Đơn hàng
+            </button>
             <button
               onClick={() => navigate('/profile')}
               className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
@@ -288,7 +322,7 @@ function Store() {
         </section>
 
         <section className="mx-auto max-w-7xl px-4 py-8">
-          {loading ? (
+              {products.length === 0 && loading ? (
             <div className="flex h-64 items-center justify-center text-slate-500">Đang tải sản phẩm...</div>
           ) : products.length === 0 ? (
             <div className="rounded-4xl border border-slate-200 bg-white p-12 text-center shadow-sm">
@@ -308,25 +342,33 @@ function Store() {
                 ))}
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  onClick={() => setPage(Math.max(1, page - 1))}
-                  disabled={page === 1}
-                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  ← Trước
-                </button>
-                <span className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm">
-                  Trang {page} / {totalPages}
-                </span>
-                <button
-                  onClick={() => setPage(Math.min(totalPages, page + 1))}
-                  disabled={page === totalPages}
-                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Tiếp →
-                </button>
-              </div>
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    {/* Pagination controls kept as fallback */}
+                    <button
+                      onClick={() => setPage(Math.max(1, page - 1))}
+                      disabled={page === 1}
+                      className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      ← Trước
+                    </button>
+                    <span className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm">
+                      Trang {page} / {totalPages}
+                    </span>
+                    <button
+                      onClick={() => setPage(Math.min(totalPages, page + 1))}
+                      disabled={page === totalPages}
+                      className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Tiếp →
+                    </button>
+                  </div>
+
+                  {/* Sentinel for infinite scroll */}
+                  <div ref={sentinelRef} className="h-8" />
+
+                  {loading && (
+                    <div className="mt-4 flex items-center justify-center text-slate-500">Đang tải thêm...</div>
+                  )}
             </div>
           )}
         </section>

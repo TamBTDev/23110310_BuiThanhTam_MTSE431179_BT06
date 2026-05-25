@@ -10,6 +10,17 @@
   height: 100%;
 }
 
+.detail-swiper {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 560px;
+}
+
+.detail-swiper .swiper-wrapper,
+.detail-swiper .swiper-slide {
+  height: 100%;
+}
+
 .swiper-slide {
   display: flex;
   justify-content: center;

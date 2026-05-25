@@ -153,6 +153,18 @@ function Search() {
             <div className="hidden items-center gap-3 lg:flex">
               <span className="text-sm text-slate-600">Xin chào, <strong>{user.name}</strong></span>
               <button
+                onClick={() => navigate('/cart')}
+                className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+              >
+                Giỏ hàng
+              </button>
+              <button
+                onClick={() => navigate('/orders')}
+                className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
+              >
+                Đơn hàng
+              </button>
+              <button
                 onClick={() => navigate('/profile')}
                 className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700"
               >

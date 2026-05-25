@@ -10,6 +10,9 @@ import Users from "./pages/users";
 import Store from "./pages/store";
 import Detail from "./pages/detail";
 import Search from "./pages/search";
+import Cart from "./pages/cart";
+import Checkout from "./pages/checkout";
+import Orders from "./pages/orders";
 
 import "./App.css";
 
@@ -72,6 +75,21 @@ function App() {
         <Route
           path="/search"
           element={<Search />}
+        />
+
+        <Route
+          path="/cart"
+          element={<Cart />}
+        />
+
+        <Route
+          path="/checkout"
+          element={<Checkout />}
+        />
+
+        <Route
+          path="/orders"
+          element={<Orders />}
         />
       </Routes>
     </BrowserRouter>
