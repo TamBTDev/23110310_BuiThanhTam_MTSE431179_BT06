@@ -5,7 +5,7 @@ require("dotenv").config();
 const apiRoutes = require("./routes/api");
 const { connection, sequelize } = require("./config/database");
 
-// Import models
+// Import models để Sequelize sync bảng
 const User = require("./models/user");
 const Category = require("./models/category");
 const Product = require("./models/product");
@@ -21,8 +21,10 @@ const app = express();
 const port = process.env.PORT || 8080;
 
 // ====================== MIDDLEWARE ======================
+// CORS cho phép frontend (khác origin) gọi API
 app.use(cors());
 
+// Parse JSON và form payload cho REST API
 app.use(express.json());
 
 app.use(
@@ -41,7 +43,7 @@ const startServer = async () => {
     // Connect database
     await connection();
 
-    // Sync model -> create table
+    // Sync model -> tạo/cập nhật bảng
     await sequelize.sync({ alter: true });
 
     console.log("Kết nối database thành công");

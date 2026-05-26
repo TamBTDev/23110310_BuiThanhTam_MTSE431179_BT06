@@ -7,12 +7,14 @@ const OrderItem = require('../models/orderItem');
 const Product = require('../models/product');
 const { sequelize } = require('../config/database');
 
+// Rule: tu dong xac nhan va thoi gian huy la 30 phut
 const THIRTY_MIN_MS = 30 * 60 * 1000;
 
 const getUserByEmail = async (email) => {
   return User.findOne({ where: { email } });
 };
 
+// Tu dong xac nhan don NEW qua thoi han
 const autoConfirmOrders = async (userId) => {
   const cutoff = new Date(Date.now() - THIRTY_MIN_MS);
   await Order.update(
@@ -27,6 +29,7 @@ const autoConfirmOrders = async (userId) => {
   );
 };
 
+// Tinh tong tien tu gia snapshot cua item
 const buildOrderTotal = (items) => {
   return items.reduce((sum, item) => sum + item.quantity * Number(item.price || 0), 0);
 };
@@ -84,6 +87,7 @@ const getOrderDetailService = async (email, orderId) => {
   }
 };
 
+// Checkout COD: tao don va xoa cart trong 1 transaction
 const createOrderService = async (email, payload) => {
   const { shippingAddress, phone, note, paymentMethod } = payload || {};
 
@@ -160,6 +164,7 @@ const createOrderService = async (email, payload) => {
   }
 };
 
+// Rule huy: trong 30 phut hoac gui yeu cau khi dang chuan bi/giao hang
 const cancelOrderService = async (email, orderId) => {
   try {
     const user = await getUserByEmail(email);

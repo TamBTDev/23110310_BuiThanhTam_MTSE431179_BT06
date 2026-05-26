@@ -1,21 +1,14 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import Login from "./pages/login";
-import Register from "./pages/register";
-import ForgotPassword from "./pages/forgot-password";
-import ResetPassword from "./pages/reset-password";
-import Home from "./pages/home";
-import Profile from "./pages/profile";
-import Users from "./pages/users";
-import Store from "./pages/store";
-import Detail from "./pages/detail";
-import Search from "./pages/search";
-import Cart from "./pages/cart";
-import Checkout from "./pages/checkout";
-import Orders from "./pages/orders";
+import { Login, Register, ForgotPassword, ResetPassword } from "./features/auth";
+import { Home, Store, Detail, Search } from "./features/product";
+import { Cart, Checkout } from "./features/cart";
+import { Orders } from "./features/order";
+import { Profile, Users } from "./features/user";
 
 import "./App.css";
 
+// React Router dinh nghia route cho SPA
 function App() {
   return (
     <BrowserRouter>

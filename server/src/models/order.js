@@ -2,6 +2,7 @@ const { DataTypes } = require('sequelize');
 const { sequelize } = require('../config/database');
 const User = require('./user');
 
+// Order: thong tin don hang + trang thai + COD
 const Order = sequelize.define('Order', {
   userId: {
     type: DataTypes.INTEGER,
@@ -46,6 +47,7 @@ const Order = sequelize.define('Order', {
   timestamps: true
 });
 
+// Quan he
 User.hasMany(Order, { foreignKey: 'userId', as: 'orders' });
 Order.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 

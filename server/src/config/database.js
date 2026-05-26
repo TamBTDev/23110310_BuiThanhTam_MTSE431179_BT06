@@ -1,5 +1,6 @@
 const { Sequelize } = require('sequelize');
 require('dotenv').config();
+// Cau hinh Sequelize cho MySQL
 const sequelize = new Sequelize(
     process.env.DB_NAME,
     process.env.DB_USER,
@@ -10,6 +11,7 @@ const sequelize = new Sequelize(
         logging: false
 }
 );
+// Kiem tra ket noi DB khi khoi dong
 const connection = async () => {
     try {
         await sequelize.authenticate();

@@ -3,10 +3,12 @@ const Cart = require('../models/cart');
 const CartItem = require('../models/cartItem');
 const Product = require('../models/product');
 
+// Tim user theo email lay tu JWT
 const getUserByEmail = async (email) => {
   return User.findOne({ where: { email } });
 };
 
+// Moi user co 1 cart; tao neu chua ton tai
 const getOrCreateCart = async (userId) => {
   let cart = await Cart.findOne({ where: { userId } });
   if (!cart) {
@@ -15,6 +17,7 @@ const getOrCreateCart = async (userId) => {
   return cart;
 };
 
+// Tinh tong tien = gia * so luong
 const buildCartResponse = (cart, items) => {
   const totalAmount = items.reduce((sum, item) => {
     const price = Number(item.product?.price || 0);
@@ -51,6 +54,7 @@ const getCartService = async (email) => {
   }
 };
 
+// Them vao gio hoac tang so luong
 const addToCartService = async (email, productId, quantity = 1) => {
   try {
     const user = await getUserByEmail(email);
@@ -83,6 +87,7 @@ const addToCartService = async (email, productId, quantity = 1) => {
   }
 };
 
+// Cap nhat so luong; xoa neu < 1
 const updateCartItemService = async (email, itemId, quantity) => {
   try {
     const user = await getUserByEmail(email);

@@ -3,6 +3,7 @@ const { sequelize } = require('../config/database');
 const Order = require('./order');
 const Product = require('./product');
 
+// OrderItem: luu gia snapshot + so luong
 const OrderItem = sequelize.define('OrderItem', {
   orderId: {
     type: DataTypes.INTEGER,
@@ -28,6 +29,7 @@ const OrderItem = sequelize.define('OrderItem', {
   timestamps: true
 });
 
+// Quan he
 Order.hasMany(OrderItem, { foreignKey: 'orderId', as: 'items', onDelete: 'CASCADE' });
 OrderItem.belongsTo(Order, { foreignKey: 'orderId', as: 'order' });
 OrderItem.belongsTo(Product, { foreignKey: 'productId', as: 'product' });

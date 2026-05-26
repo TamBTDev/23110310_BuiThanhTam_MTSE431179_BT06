@@ -35,17 +35,17 @@ routerAPI.post("/login", handleLogin);
 routerAPI.post("/forgot-password", handleForgotPassword);
 routerAPI.post("/reset-password", handleResetPassword);
 
-// Protected routes (cần token)
+// Protected routes (cần token, dùng middleware JWT)
 routerAPI.get("/user", auth, getUser);
 
-// Cart routes
+// Cart routes (RESTful)
 routerAPI.get("/cart", auth, getCart);
 routerAPI.post("/cart/items", auth, addToCart);
 routerAPI.patch("/cart/items/:itemId", auth, updateCartItem);
 routerAPI.delete("/cart/items/:itemId", auth, removeCartItem);
 routerAPI.delete("/cart/clear", auth, clearCart);
 
-// Order routes
+// Order routes (checkout COD + theo doi don)
 routerAPI.get("/orders", auth, getOrders);
 routerAPI.get("/orders/:id", auth, getOrderDetail);
 routerAPI.post("/orders", auth, createOrder);
