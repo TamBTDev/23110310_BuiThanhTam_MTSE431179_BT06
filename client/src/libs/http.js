@@ -1,7 +1,7 @@
 import axios from "axios";
 // Axios instance + base URL cho API
 const instance = axios.create({
-  baseURL: "http://localhost:8080" // Cấu hình trỏ tới Backend
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8081" // Cấu hình trỏ tới Backend
 });
 
 instance.interceptors.request.use(

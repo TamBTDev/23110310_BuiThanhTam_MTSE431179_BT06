@@ -308,10 +308,43 @@ const getUserService = async () => {
   }
 };
 
+// ====================== CHANGE PASSWORD ======================
+const changePasswordService = async (email, oldPassword, newPassword) => {
+  try {
+    if (!email || !oldPassword || !newPassword) {
+      return { EC: 1, EM: "Vui lòng điền đầy đủ thông tin" };
+    }
+    
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return { EC: 1, EM: "Người dùng không tồn tại" };
+    }
+    
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    if (!isMatch) {
+      return { EC: 1, EM: "Mật khẩu cũ không chính xác" };
+    }
+    
+    if (!validatePassword(newPassword)) {
+      return { EC: 1, EM: "Mật khẩu mới phải có ít nhất 6 ký tự" };
+    }
+    
+    const hashPassword = await bcrypt.hash(newPassword, saltRounds);
+    user.password = hashPassword;
+    await user.save();
+    
+    return { EC: 0, EM: "Đổi mật khẩu thành công" };
+  } catch (error) {
+    console.log(error);
+    return { EC: -1, EM: "Lỗi server" };
+  }
+};
+
 module.exports = {
   createUserService,
   loginService,
   forgotPasswordService,
   resetPasswordService,
   getUserService,
-};
+  changePasswordService,
+};

@@ -1,5 +1,5 @@
 const { createUserService, loginService, forgotPasswordService, resetPasswordService,
-getUserService } = require('../services/userService');
+getUserService, changePasswordService } = require('../services/userService');
 
 const createUser = async (req, res) => {
     try {
@@ -86,4 +86,23 @@ const getUser = async (req, res) => {
     }
 }
 
-module.exports = { createUser, handleLogin, handleForgotPassword, handleResetPassword, getUser };
+const handleChangePassword = async (req, res) => {
+    try {
+        const { oldPassword, newPassword } = req.body;
+        const email = req.user.email;
+        const data = await changePasswordService(email, oldPassword, newPassword);
+        
+        if (data.EC === 0) {
+            return res.status(200).json(data);
+        } else if (data.EC === 1) {
+            return res.status(400).json(data);
+        } else {
+            return res.status(500).json(data);
+        }
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ EC: -1, EM: "Lỗi server" });
+    }
+}
+
+module.exports = { createUser, handleLogin, handleForgotPassword, handleResetPassword, getUser, handleChangePassword };

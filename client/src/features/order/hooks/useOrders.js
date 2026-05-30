@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { useAuthGuard } from "../../../hooks/useAuthGuard";
-import { cancelOrder, fetchOrders } from "../services/orderService";
+import { cancelOrder, fetchOrders, fetchOrderDetail } from "../services/orderService";
 
 export function useOrders() {
   const { checking, authorized } = useAuthGuard();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
 
   const loadOrders = async () => {
     try {
@@ -45,5 +47,27 @@ export function useOrders() {
     }
   };
 
-  return { orders, loading, error, handleCancel };
+  const handleViewDetail = async (orderId) => {
+    try {
+      setLoadingDetail(true);
+      setError("");
+      const res = await fetchOrderDetail(orderId);
+      if (res?.EC === 0) {
+        setSelectedOrder(res.data);
+      } else {
+        setError(res?.EM || "Không thể tải chi tiết đơn hàng");
+      }
+    } catch (err) {
+      console.log(err);
+      setError("Lỗi kết nối server");
+    } finally {
+      setLoadingDetail(false);
+    }
+  };
+
+  const closeDetailModal = () => {
+    setSelectedOrder(null);
+  };
+
+  return { orders, loading, error, selectedOrder, loadingDetail, handleCancel, handleViewDetail, closeDetailModal };
 }

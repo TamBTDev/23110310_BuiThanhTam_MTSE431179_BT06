@@ -39,6 +39,9 @@ const getOrderDetailApi = (id) => {
 const cancelOrderApi = (id) => {
   return http.patch(`/v1/api/orders/${id}/cancel`);
 };
+const changePasswordApi = (oldPassword, newPassword) => {
+  return http.post("/v1/api/change-password", { oldPassword, newPassword });
+};
 
 export {
   createUserApi,
@@ -53,5 +56,6 @@ export {
   createOrderApi,
   getOrdersApi,
   getOrderDetailApi,
-  cancelOrderApi
+  cancelOrderApi,
+  changePasswordApi
 };
